@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keyframes — referenced by animate-[fadeIn_...] and animate-[slideDown_...] in components */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Page entrance — fires once per navigation since Outlet unmounts on route change */
+main > div {
+  animation: pageEnter 0.28s ease-out;
+}
+
+/*
+  Button lift + press — placed outside @layer so it wins over Tailwind's layered
+  transition-colors utility. Reproduces all color-transition properties and adds
+  transform/box-shadow so both color changes and the lift effect work together.
+*/
+button:not(:disabled) {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    text-decoration-color 150ms ease,
+    fill 150ms ease,
+    stroke 150ms ease,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease;
+}
+button:not(:disabled):hover {
+  transform: translateY(-1.5px);
+}
+button:not(:disabled):active {
+  transform: translateY(0px) scale(0.97);
+  transition-duration: 75ms;
+}
+
+/* Sidebar nav icon scale nudge on hover */
+aside nav a .material-symbols-outlined {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+aside nav a:hover .material-symbols-outlined {
+  transform: scale(1.2);
+}
