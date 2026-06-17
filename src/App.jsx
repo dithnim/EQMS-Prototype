@@ -33,6 +33,13 @@ const AdminRoute = ({ children }) => {
   return children;
 };
 
+const BorrowerRoute = ({ children }) => {
+  const { currentUser } = useDatabase();
+  if (!currentUser) return <Navigate to="/login" replace />;
+  if (currentUser.role === 'university_admin') return <Navigate to="/catalog" replace />;
+  return children;
+};
+
 function App() {
   return (
     <Router>
@@ -51,7 +58,14 @@ function App() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="catalog" element={<Catalog />} />
           <Route path="catalog/item/:itemId" element={<ItemDetail />} />
-          <Route path="submit-request/:itemId" element={<SubmitRequest />} />
+          <Route
+            path="submit-request/:itemId"
+            element={
+              <BorrowerRoute>
+                <SubmitRequest />
+              </BorrowerRoute>
+            }
+          />
           <Route path="requests" element={<Requests />} />
           <Route path="notifications" element={<Notifications />} />
 

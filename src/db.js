@@ -1,5 +1,14 @@
 // EquipTrack - Shared localStorage Database Utility (ES Module)
 
+import {
+  EQUIPMENT_IMAGES,
+  resolveEquipmentImage,
+  resolveUserAvatar,
+} from './lib/mockImages';
+import { canEditEquipment } from './lib/permissions';
+
+const MOCK_DATA_VERSION = 3;
+
 const DB_KEYS = {
   USERS: 'eqms_users',
   EQUIPMENT: 'eqms_equipment',
@@ -20,7 +29,7 @@ const INITIAL_USERS = [
     department: 'Administration',
     phone: '0112903000',
     isActive: true,
-    avatar: 'https://lh3.googleusercontent.com/aida/AP1WRLsgAykbPgj4j_fqsr0TQWDMWZilb5iPy3IVhQmvp55pkgm1SjaEzg6W9c7YvaBfA0hPHSQxZnd9r2K4oyAaSaPOLGnCXGLUx8ogssMayJvt9juP1fdYqxM0bZxm4EgZ4reOTd0JSUpvl3ltFCyuEiN-wfhb0KGHyK7suZHILBqUex1sQ5h-aO_1xPBAFqZiotBokLKPABLAsIbCYdwgRnCk5NpX8xEINfeRRlGsU7FBKPkglT0uVyFjDNQ6'
+    avatar: ''
   },
   {
     userId: 'u-2',
@@ -30,18 +39,7 @@ const INITIAL_USERS = [
     department: 'Faculty of Technology',
     phone: '0112903100',
     isActive: true,
-    avatar: 'https://lh3.googleusercontent.com/aida/AP1WRL-2Oh2hHgeAF8PnsavxW3twkR1xdjAlEHZKDix2tz5ekKrY-b1b5Xt2SED1tAWC3t26gmTpwxgfdYwONEWUYLp3JqhYaQPtj6kSNqN2W8W7gxYfDui6Gp_hiw51FFBzOPm3kLwOgPm9hkZ07FJuUL9-APxbC00UcPlmXdwZZop6AoAkBa-u-t6HBmUeFvrEoozuUvwtNrI8kskF4S7rhTg976EiWgpT8KoPVLOj7jvLV-3RbGfItoYKTYK'
-  },
-  {
-    userId: 'u-3',
-    name: 'Kasun Rathnayake',
-    email: 'coordinator@sjp.ac.lk',
-    role: 'club_coordinator',
-    department: 'Dept. of Bioscience',
-    club: 'Robotics Club',
-    phone: '0712345678',
-    isActive: true,
-    avatar: 'https://lh3.googleusercontent.com/aida/AP1WRLs10A8g8TiXiWCwhjd_a78RIEQCpeFueP2dShS546M59wXm_WOJ74DyiTv-vlCq47w3eiyLTQBQ4ICNBMiwrhkXq0E829MfNtDXxUagNiW6KZ1UbsN6IRDo0x1ND79K2oTGDllkETt07AJQADdY6gwvVftnnHMs8twbAUKFOTiidprdwQEu6XEF-x6VmVr8sov0YNAXaBB3I87eldrSTlyhk_eEt17rfZP5lOsj1xVYWBySsBeiciTKReqv'
+    avatar: ''
   },
   {
     userId: 'u-4',
@@ -51,7 +49,7 @@ const INITIAL_USERS = [
     department: 'Dept. of Computer Science',
     phone: '0789966887',
     isActive: true,
-    avatar: 'https://lh3.googleusercontent.com/aida/AP1WRLuyIoYfxyRK2ukqMI-5l42QQKhWgMZIJIjjbwzeWjD1bseJdSz7TlWWuUNGyABQzDOsk1qTR9k-IB4ezIqqG3nQ32llTIFMP7L2Ly1OS_y6r7ROJwvYb-e8aewTOz0t8gVu1NyEaSWt245uGL2ruh1Osqod3Tb_Q2MmfDXmcBMipoJTiEp7fhLeAsXbDZdZeIkMIJw904Y7d6z2DsjG1_iuaAZC5t4rvuL2Cb0wowSgZsKSj2pZad4zSv81'
+    avatar: ''
   },
   {
     userId: 'u-5',
@@ -61,7 +59,7 @@ const INITIAL_USERS = [
     department: 'External Partner',
     phone: '0117788990',
     isActive: true,
-    avatar: 'https://lh3.googleusercontent.com/aida/AP1WRLtV__A8Ss-2__vMN016ynrPpnUYN2EhyKoMjL4GBn6dGJWtd5c_2bdm-Kejmhfd-2SVTiqqu37-K-RV7UWp4fsiYnIbTSidoC8RiHi8W8e2sbD5DAM7Oi3pFXlz413fxuLa-qw29UtYTm-i5kswvKen3J49LbluS4i5rb5bARkftVedtz4paHXOQbv-mPjS75uLitL8IYC3F3gNCL8CRbsn8idjgmLsa7z9-3Hx6CHqum'
+    avatar: ''
   }
 ];
 
@@ -75,68 +73,44 @@ const INITIAL_EQUIPMENT = [
     ownerName: 'Dept. of Bioscience',
     status: 'Available',
     maintenanceNote: '',
-    description: 'A high-quality close-up of a modern laboratory microscope sitting on a clean, white desk under bright, clinical lighting. The metallic components gleam subtly, suggesting precision and scientific rigor.',
-    image: 'https://lh3.googleusercontent.com/aida/AP1WRLtgvAsaI6yds68Zgegd9V3i3lj4W7mdUNOS9zlVL96bBlmEHbmYYzuGviQqVtcW8Y6n3CkCs3coHWyD2B_xg2HZXpU9ml4dBXSqdpC3thAMZOqZPohqZ9xdeef5v0OLHgDzz7y5h0z6A6kBhrRjodfU2670oYnRF3tQxRCUGHh0x4zf6lRNzcUMU696e5svPC6oMRgRr7fP4Mg9O9qSMcSi4eUzsQYHwVjOzobYgyJ7WthVieG3O7vyjbJU'
+    description: 'Binocular compound microscope with adjustable head, mechanical stage, and integrated LED illumination. Suitable for research and clinical sample analysis.',
+    image: EQUIPMENT_IMAGES.microscope
   },
   {
     itemId: 'item-2',
-    name: 'MacBook Pro M2',
-    serialNumber: 'IT-LPT-042',
-    category: 'IT Hardware',
+    name: 'UV-Vis Spectrophotometer',
+    serialNumber: 'SPE-UV-012',
+    category: 'Lab/Scientific',
     ownerType: 'department',
-    ownerName: 'Faculty of Technology',
+    ownerName: 'Dept. of Bioscience',
     status: 'Available',
     maintenanceNote: '',
-    description: 'Sleek dark space gray metal finish. Equipped with Apple M2 chip, 16GB unified memory, and 512GB SSD. Perfect for software engineering and mobile development workloads.',
-    image: 'https://lh3.googleusercontent.com/aida/AP1WRLuUvhBDAoZBYtjda_LRM3erS6ufTk87MT_hC8QQEMF-784uXQiF3nU2Y3_N6xPnYO_sFDnGpvjjGZh4VuTq_FUeqjxEV-icu0VjTvSX4aVPpahqNwEzuezQDMJvZnmh1xMSuSpmRD2ofCneUE4VA4WBtldaA6sQ-JqzFlswcxq2FHYCy5Ok1NNLeLMY-GvtFllMmc-rJ4WVUUBNr9T5eDRufXmrFolMOlckkINTHjhzBXKF2paGCBPTJdY'
+    description: 'Benchtop spectrophotometer with digital display and wavelength scanning for liquid sample absorbance measurements.',
+    image: EQUIPMENT_IMAGES.spectrophotometer
   },
   {
     itemId: 'item-3',
-    name: 'Sony Alpha A7III Camera',
-    serialNumber: 'MED-CAM-02',
-    category: 'Audio/Visual',
-    ownerType: 'club',
-    ownerName: 'Media Club',
+    name: 'Benchmark MultiCycler',
+    serialNumber: 'PCR-MC-003',
+    category: 'Lab/Scientific',
+    ownerType: 'department',
+    ownerName: 'Dept. of Bioscience',
     status: 'Borrowed',
     maintenanceNote: '',
-    description: 'Mirrorless full-frame camera with 24.2 MP sensor, 4K HDR video capabilities, and high-speed autofocus. Includes FE 28-70mm lens kit.',
-    image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&q=80&w=400'
+    description: 'Dual-block thermal cycler with touchscreen interface for PCR workflows. Supports standard 96-well plates and individual tube formats.',
+    image: EQUIPMENT_IMAGES.pcrCycler
   },
   {
     itemId: 'item-4',
-    name: 'Cisco Switch 24P',
-    serialNumber: 'IT-NET-11',
+    name: 'Cisco Catalyst 9300 Switch',
+    serialNumber: 'IT-NET-9300',
     category: 'IT Hardware',
     ownerType: 'department',
     ownerName: 'Faculty of Technology',
     status: 'Borrowed',
     maintenanceNote: '',
-    description: 'Cisco Catalyst 24-Port Gigabit Ethernet managed switch. Essential networking gear for laboratory setups and local network routing demonstrations.',
-    image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    itemId: 'item-5',
-    name: 'Dell XPS 15 Laptop',
-    serialNumber: 'LAP-012',
-    category: 'IT Hardware',
-    ownerType: 'department',
-    ownerName: 'Faculty of Technology',
-    status: 'Available',
-    maintenanceNote: '',
-    description: 'Sleek silver laptop with infinity-edge display, 16GB RAM, Intel Core i7 processor, and NVIDIA GeForce graphics card.',
-    image: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    itemId: 'item-6',
-    name: 'Spalding Basketball Set',
-    serialNumber: 'SPO-BB-09',
-    category: 'Sports/Recreation',
-    ownerType: 'club',
-    ownerName: 'Sports Club',
-    status: 'Available',
-    maintenanceNote: '',
-    description: 'Set of 3 premium leather indoor/outdoor basketballs along with a heavy-duty carrying bag and inflating pump.',
-    image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&q=80&w=400'
+    description: '24-port Gigabit Ethernet managed switch with SFP uplink module. Used for lab networking demonstrations and temporary infrastructure deployments.',
+    image: EQUIPMENT_IMAGES.ciscoSwitch
   }
 ];
 
@@ -144,8 +118,8 @@ const INITIAL_REQUESTS = [
   {
     requestId: 'req-1',
     itemId: 'item-2',
-    itemName: 'MacBook Pro M2',
-    serialNumber: 'IT-LPT-042',
+    itemName: 'UV-Vis Spectrophotometer',
+    serialNumber: 'SPE-UV-012',
     requesterId: 'u-4',
     requesterName: 'Amali De Silva',
     requesterRole: 'student',
@@ -153,7 +127,7 @@ const INITIAL_REQUESTS = [
     borrowerPhone: '0789966887',
     startDate: '2026-06-12',
     duration: '2 Weeks',
-    purpose: 'Required for compiling heavy machine learning models for the final year thesis project. Current lab machines are fully booked.',
+    purpose: 'Required for measuring sample absorbance in biochemistry practical sessions. Shared departmental unit is currently unavailable.',
     mouUrl: '',
     status: 'Pending Dept. Head',
     priority: 'High Priority',
@@ -169,11 +143,11 @@ const INITIAL_REQUESTS = [
     itemId: 'item-1',
     itemName: 'Leica DM1000 Microscope',
     serialNumber: 'MIC-004',
-    requesterId: 'u-3',
-    requesterName: 'Kasun Rathnayake',
-    requesterRole: 'club_coordinator',
-    requesterDetails: 'Dept. of Bioscience • Research Asst.',
-    borrowerPhone: '0712345678',
+    requesterId: 'u-4',
+    requesterName: 'Amali De Silva',
+    requesterRole: 'student',
+    requesterDetails: 'Dept. of Computer Science • Student',
+    borrowerPhone: '0789966887',
     startDate: '2026-06-15',
     duration: '3 Days',
     purpose: 'Off-site field sample analysis at the central province ecological reserve. Approved by supervising lecturer.',
@@ -194,11 +168,11 @@ const INITIAL_RECORDS = [
     recordId: 'rec-1',
     requestId: 'req-prev-1',
     itemId: 'item-3',
-    itemName: 'Sony Alpha A7III Camera',
-    serialNumber: 'MED-CAM-02',
-    borrowerId: 'u-3',
-    borrowerName: 'Kasun Rathnayake',
-    borrowerPhone: '0712345678',
+    itemName: 'Benchmark MultiCycler',
+    serialNumber: 'PCR-MC-003',
+    borrowerId: 'u-2',
+    borrowerName: 'Chamath Perera',
+    borrowerPhone: '0112903100',
     borrowDate: '2026-06-01T08:00:00Z',
     returnDeadline: '2026-06-05T08:00:00Z',
     actualReturnDate: null,
@@ -209,8 +183,8 @@ const INITIAL_RECORDS = [
     recordId: 'rec-2',
     requestId: 'req-prev-2',
     itemId: 'item-4',
-    itemName: 'Cisco Switch 24P',
-    serialNumber: 'IT-NET-11',
+    itemName: 'Cisco Catalyst 9300 Switch',
+    serialNumber: 'IT-NET-9300',
     borrowerId: 'u-4',
     borrowerName: 'Amali De Silva',
     borrowerPhone: '0789966887',
@@ -227,7 +201,7 @@ const INITIAL_NOTIFICATIONS = [
     notifId: 'notif-1',
     userId: 'u-1',
     type: 'request',
-    message: 'New request for Dell XPS 15 submitted by Kasun Rathnayake',
+    message: 'New request for Leica DM1000 Microscope submitted by Amali De Silva',
     referenceId: 'req-2',
     isRead: false,
     sentAt: '2026-06-08T09:05:00Z'
@@ -236,7 +210,7 @@ const INITIAL_NOTIFICATIONS = [
     notifId: 'notif-2',
     userId: 'u-4',
     type: 'overdue',
-    message: 'Your loan for Cisco Switch 24P is overdue by 1 day!',
+    message: 'Your loan for Cisco Catalyst 9300 Switch is overdue by 1 day!',
     referenceId: 'rec-2',
     isRead: false,
     sentAt: '2026-06-08T10:00:00Z'
@@ -269,12 +243,27 @@ const db = {
     if (!localStorage.getItem(DB_KEYS.EXTENSION_REQUESTS)) {
       localStorage.setItem(DB_KEYS.EXTENSION_REQUESTS, JSON.stringify([]));
     }
-    // Migrate existing equipment to have maintenanceNote field
+
+    const storedMockVersion = parseInt(localStorage.getItem('eqms_mock_data_version') || '0', 10);
+    if (storedMockVersion < MOCK_DATA_VERSION) {
+      localStorage.setItem(DB_KEYS.EQUIPMENT, JSON.stringify(INITIAL_EQUIPMENT));
+      localStorage.setItem(DB_KEYS.REQUESTS, JSON.stringify(INITIAL_REQUESTS));
+      localStorage.setItem(DB_KEYS.RECORDS, JSON.stringify(INITIAL_RECORDS));
+      localStorage.setItem(DB_KEYS.NOTIFICATIONS, JSON.stringify(INITIAL_NOTIFICATIONS));
+      localStorage.setItem('eqms_mock_data_version', String(MOCK_DATA_VERSION));
+    }
+
+    // Migrate existing equipment to have maintenanceNote field and valid images
     const equipment = JSON.parse(localStorage.getItem(DB_KEYS.EQUIPMENT) || '[]');
     let migrated = false;
     equipment.forEach(item => {
       if (item.maintenanceNote === undefined) {
         item.maintenanceNote = '';
+        migrated = true;
+      }
+      const resolvedImage = resolveEquipmentImage(item);
+      if (item.image !== resolvedImage) {
+        item.image = resolvedImage;
         migrated = true;
       }
     });
@@ -286,14 +275,36 @@ const db = {
     users.forEach(u => {
       if (u.isActive === undefined) { u.isActive = true; usersMigrated = true; }
       if (u.phone === undefined) { u.phone = ''; usersMigrated = true; }
+      if (
+        !u.avatar ||
+        u.avatar.includes('ui-avatars.com') ||
+        u.avatar.includes('googleusercontent.com')
+      ) {
+        u.avatar = '';
+        usersMigrated = true;
+      }
     });
     if (usersMigrated) localStorage.setItem(DB_KEYS.USERS, JSON.stringify(users));
 
-    // Migrate existing requests to have borrowerPhone field
+    // Remove deprecated club_coordinator role from existing data
+    const filteredUsers = users.filter(u => u.role !== 'club_coordinator');
+    if (filteredUsers.length !== users.length) {
+      localStorage.setItem(DB_KEYS.USERS, JSON.stringify(filteredUsers));
+      const currentUser = JSON.parse(localStorage.getItem(DB_KEYS.CURRENT_USER) || 'null');
+      if (currentUser?.role === 'club_coordinator') {
+        const fallback = filteredUsers.find(u => u.role === 'student') || filteredUsers[0];
+        if (fallback) localStorage.setItem(DB_KEYS.CURRENT_USER, JSON.stringify(fallback));
+      }
+    }
+
     const requests = JSON.parse(localStorage.getItem(DB_KEYS.REQUESTS) || '[]');
     let reqMigrated = false;
     requests.forEach(r => {
       if (r.borrowerPhone === undefined) { r.borrowerPhone = ''; reqMigrated = true; }
+      if (r.requesterRole === 'club_coordinator') {
+        r.requesterRole = 'student';
+        reqMigrated = true;
+      }
     });
     if (reqMigrated) localStorage.setItem(DB_KEYS.REQUESTS, JSON.stringify(requests));
   },
@@ -346,7 +357,9 @@ const db = {
   },
 
   getCurrentUser() {
-    return this.getData(DB_KEYS.CURRENT_USER);
+    const user = this.getData(DB_KEYS.CURRENT_USER);
+    if (!user) return user;
+    return { ...user, avatar: resolveUserAvatar(user) };
   },
 
   setCurrentUserByRole(role) {
@@ -362,32 +375,57 @@ const db = {
   // ─── Equipment ────────────────────────────────────────────────
 
   getEquipment() {
-    return this.getData(DB_KEYS.EQUIPMENT);
+    return this.getData(DB_KEYS.EQUIPMENT).map(item => ({
+      ...item,
+      image: resolveEquipmentImage(item),
+    }));
   },
 
   addEquipmentItem(item) {
-    const equipment = this.getEquipment();
+    const currentUser = this.getCurrentUser();
+    if (currentUser?.role === 'dept_head') {
+      item.ownerName = currentUser.department;
+      item.ownerType = 'department';
+    }
+
+    const equipment = this.getData(DB_KEYS.EQUIPMENT);
     item.itemId = 'item-' + Date.now();
     item.status = 'Available';
     item.maintenanceNote = '';
+    item.image = resolveEquipmentImage(item);
     equipment.push(item);
     this.setData(DB_KEYS.EQUIPMENT, equipment);
     return item;
   },
 
   updateEquipmentItem(updatedItem) {
-    const equipment = this.getEquipment();
+    const equipment = this.getData(DB_KEYS.EQUIPMENT);
     const index = equipment.findIndex(eq => eq.itemId === updatedItem.itemId);
-    if (index !== -1) {
-      equipment[index] = { ...equipment[index], ...updatedItem };
-      this.setData(DB_KEYS.EQUIPMENT, equipment);
-      return true;
+    if (index === -1) return false;
+
+    const currentUser = this.getCurrentUser();
+    const existing = equipment[index];
+    if (!canEditEquipment(currentUser, existing)) return false;
+
+    const nextItem = { ...existing, ...updatedItem };
+    if (currentUser.role === 'dept_head') {
+      nextItem.ownerName = currentUser.department;
+      nextItem.ownerType = 'department';
     }
-    return false;
+
+    equipment[index] = {
+      ...nextItem,
+      image: resolveEquipmentImage(nextItem),
+    };
+    this.setData(DB_KEYS.EQUIPMENT, equipment);
+    return true;
   },
 
   decommissionItem(itemId) {
-    const equipment = this.getEquipment();
+    const currentUser = this.getCurrentUser();
+    if (currentUser?.role !== 'university_admin') return false;
+
+    const equipment = this.getData(DB_KEYS.EQUIPMENT);
     const item = equipment.find(eq => eq.itemId === itemId);
     if (!item) return false;
     if (!['Available', 'Maintenance'].includes(item.status)) return false;
@@ -398,7 +436,10 @@ const db = {
   },
 
   markRepaired(itemId) {
-    const equipment = this.getEquipment();
+    const currentUser = this.getCurrentUser();
+    if (currentUser?.role !== 'university_admin') return false;
+
+    const equipment = this.getData(DB_KEYS.EQUIPMENT);
     const item = equipment.find(eq => eq.itemId === itemId);
     if (!item || item.status !== 'Maintenance') return false;
     item.status = 'Available';
@@ -423,6 +464,10 @@ const db = {
     }
 
     const currentUser = this.getCurrentUser();
+    if (currentUser.role === 'university_admin') {
+      return { success: false, message: 'University admins cannot submit borrow requests' };
+    }
+
     const isExternal = currentUser.role === 'external';
 
     const newRequest = {
@@ -433,7 +478,7 @@ const db = {
       requesterId: currentUser.userId,
       requesterName: currentUser.name,
       requesterRole: currentUser.role,
-      requesterDetails: isExternal ? 'External Partner' : `${currentUser.department || 'Dept'} • ${currentUser.role === 'student' ? 'Student' : 'Coordinator'}`,
+      requesterDetails: isExternal ? 'External Partner' : `${currentUser.department || 'Dept'} • ${({ student: 'Student', dept_head: 'Dept Head', university_admin: 'Admin' })[currentUser.role] || currentUser.role}`,
       borrowerPhone: requestData.borrowerPhone || currentUser.phone || '',
       startDate: requestData.startDate,
       duration: requestData.duration,
@@ -760,35 +805,36 @@ const db = {
   // ─── Users ────────────────────────────────────────────────
 
   getUsers() {
-    return this.getData(DB_KEYS.USERS) || [];
+    return (this.getData(DB_KEYS.USERS) || []).map(user => ({
+      ...user,
+      avatar: resolveUserAvatar(user),
+    }));
   },
 
   addUser(userData) {
-    const users = this.getUsers();
+    const users = this.getData(DB_KEYS.USERS) || [];
     const newUser = {
       userId: 'u-' + Date.now(),
       name: userData.name,
       email: userData.email,
       role: userData.role,
       department: userData.department || '',
-      club: userData.club || '',
       phone: userData.phone || '',
       isActive: true,
-      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name)}&background=random&size=128`
+      avatar: ''
     };
     users.push(newUser);
     this.setData(DB_KEYS.USERS, users);
-    return newUser;
+    return { ...newUser, avatar: resolveUserAvatar(newUser) };
   },
 
   updateUser(updatedUser) {
-    const users = this.getUsers();
+    const users = this.getData(DB_KEYS.USERS) || [];
     const index = users.findIndex(u => u.userId === updatedUser.userId);
     if (index !== -1) {
-      users[index] = { ...users[index], ...updatedUser };
+      users[index] = { ...users[index], ...updatedUser, avatar: '' };
       this.setData(DB_KEYS.USERS, users);
-      // Update current user if it's the same person
-      const current = this.getCurrentUser();
+      const current = this.getData(DB_KEYS.CURRENT_USER);
       if (current && current.userId === updatedUser.userId) {
         this.setData(DB_KEYS.CURRENT_USER, users[index]);
       }

@@ -23,6 +23,7 @@ const ItemDetail = () => {
 
   const isAdmin = currentUser?.role === 'university_admin';
   const isManager = ['university_admin', 'dept_head'].includes(currentUser?.role);
+  const canBorrow = currentUser?.role !== 'university_admin';
 
   // All records for this item, most recent first
   const itemRecords = records
@@ -116,7 +117,7 @@ const ItemDetail = () => {
             {/* Admin actions */}
             {isManager && (
               <div className="flex flex-wrap gap-2 pt-2 border-t border-surface-container-highest">
-                {item.status === 'Available' && (
+                {item.status === 'Available' && canBorrow && (
                   <Link
                     to={`/submit-request/${item.itemId}`}
                     className="bg-primary hover:bg-primary/95 text-on-primary font-body-md text-sm font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"

@@ -45,11 +45,6 @@ const TopBar = ({ toggleSidebar }) => {
           )}
         </Link>
 
-        {/* Help button */}
-        <button className="p-2 text-primary hover:bg-surface-container-low transition-colors rounded-full" aria-label="Help Center">
-          <span className="material-symbols-outlined">help</span>
-        </button>
-
         {/* User profile detail summary */}
         <div className="flex items-center gap-2 border-l border-surface-container-highest pl-4">
           <div className="w-8 h-8 rounded-full overflow-hidden border border-surface-container-highest">

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useDatabase } from '../context/DatabaseContext';
 
-const ROLES = ['student', 'club_coordinator', 'dept_head', 'university_admin', 'external'];
+const ROLES = ['student', 'dept_head', 'university_admin', 'external'];
 const ROLE_LABELS = {
   student: 'Student',
-  club_coordinator: 'Club Coordinator',
   dept_head: 'Department Head',
   university_admin: 'University Admin',
   external: 'External Party'
@@ -15,7 +14,6 @@ const emptyForm = {
   email: '',
   role: 'student',
   department: '',
-  club: '',
   phone: '',
   isActive: true
 };
@@ -52,7 +50,6 @@ const Users = () => {
       email: user.email,
       role: user.role,
       department: user.department || '',
-      club: user.club || '',
       phone: user.phone || '',
       isActive: user.isActive !== false
     });
@@ -84,7 +81,6 @@ const Users = () => {
     const colors = {
       university_admin: 'bg-error-container/20 text-error border-error/20',
       dept_head: 'bg-primary-container/15 text-primary border-primary-container/30',
-      club_coordinator: 'bg-secondary-container/15 text-on-secondary-container border-secondary-container/30',
       student: 'bg-surface-container-high text-on-surface-variant border-surface-container-highest',
       external: 'bg-tertiary-container/15 text-on-tertiary-container border-tertiary-container/30'
     };
@@ -186,7 +182,6 @@ const Users = () => {
                   </td>
                   <td className="p-4 font-body-md text-xs text-on-surface-variant hidden sm:table-cell">
                     {user.department || '—'}
-                    {user.club && <span className="block text-primary font-semibold">{user.club}</span>}
                   </td>
                   <td className="p-4 font-body-md text-xs text-on-surface-variant hidden md:table-cell">
                     {user.phone || '—'}
@@ -299,19 +294,6 @@ const Users = () => {
                   className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container"
                 />
               </div>
-
-              {formData.role === 'club_coordinator' && (
-                <div className="flex flex-col gap-1">
-                  <label className="font-label-sm-caps text-label-sm-caps text-on-surface-variant font-semibold">Club Name</label>
-                  <input
-                    type="text"
-                    value={formData.club}
-                    onChange={(e) => setFormData({ ...formData, club: e.target.value })}
-                    placeholder="e.g. Robotics Club"
-                    className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container"
-                  />
-                </div>
-              )}
 
               {editingUser && (
                 <div className="flex items-center gap-3">

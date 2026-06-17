@@ -48,30 +48,12 @@ const Dashboard = () => {
         { title: 'Active Borrows', value: active, icon: 'hourglass_top', color: 'bg-surface-container-highest text-on-surface-variant' },
         { title: 'Pending Approval', value: pending, icon: 'pending_actions', color: 'bg-error-container text-on-error-container' }
       ];
-    } else if (currentUser.role === 'club_coordinator') {
-      const myClub = currentUser.club;
-      const clubItems = myClub
-        ? equipment.filter(e => e.ownerName === myClub || e.ownerType === 'club')
-        : equipment.filter(e => e.ownerType === 'club');
-      const total = clubItems.length;
-      const available = clubItems.filter(e => e.status === 'Available').length;
-      const myRequests = requests.filter(r => r.requesterId === currentUser.userId).length;
-      const active = records.filter(r => r.actualReturnDate === null && r.borrowerId === currentUser.userId).length;
-
-      return [
-        { title: 'Club Inventory', value: total, icon: 'category', color: 'bg-primary-fixed text-on-primary-fixed' },
-        { title: 'Available Items', value: available, icon: 'check_circle', color: 'bg-secondary-fixed text-on-secondary-fixed' },
-        { title: 'Active Borrows', value: active, icon: 'hourglass_top', color: 'bg-surface-container-highest text-on-surface-variant' },
-        { title: 'Club Requests', value: myRequests, icon: 'pending_actions', color: 'bg-error-container text-on-error-container' }
-      ];
     } else { // Student & External
-      const totalAvail = equipment.filter(e => e.status === 'Available').length;
       const myRequests = requests.filter(r => r.requesterId === currentUser.userId).length;
       const active = records.filter(r => r.actualReturnDate === null && r.borrowerId === currentUser.userId).length;
       const overdue = records.filter(r => r.isOverdue && r.borrowerId === currentUser.userId).length;
 
       return [
-        { title: 'Available Equipment', value: totalAvail, icon: 'category', color: 'bg-primary-fixed text-on-primary-fixed' },
         { title: 'My Active Borrows', value: active, icon: 'check_circle', color: 'bg-secondary-fixed text-on-secondary-fixed' },
         { title: 'My Requests', value: myRequests, icon: 'hourglass_top', color: 'bg-surface-container-highest text-on-surface-variant' },
         { title: 'Overdue Items', value: overdue, icon: 'pending_actions', color: overdue > 0 ? 'bg-error-container text-on-error-container font-bold text-error' : 'bg-surface-container-low text-on-surface-variant' }
@@ -100,7 +82,7 @@ const Dashboard = () => {
   const getQuickActions = () => {
     if (currentUser.role === 'university_admin') {
       return [
-        { name: 'Browse Equipment Catalog', icon: 'search', color: 'bg-surface-container-low hover:bg-surface-container-high border border-surface-container-highest text-on-background', to: '/catalog' },
+        { name: 'Manage Catalog Items', icon: 'edit_document', color: 'bg-surface-container-low hover:bg-surface-container-high border border-surface-container-highest text-on-background', to: '/catalog' },
         { name: 'Process Returns', icon: 'assignment_return', color: 'bg-primary text-on-primary hover:bg-primary/95 shadow-sm', to: '/return' },
         { name: 'Review Approvals Queue', icon: 'fact_check', color: 'bg-surface-container-low hover:bg-surface-container-high border border-surface-container-highest text-on-background', to: '/approvals' }
       ];
@@ -147,7 +129,7 @@ const Dashboard = () => {
         <div>
           <h2 className="font-headline-lg text-headline-lg text-on-background">Welcome back, {currentUser.name}</h2>
           <p className="font-body-md text-body-md text-on-surface-variant mt-1">
-            {currentUser.department || ''} {currentUser.club ? '• ' + currentUser.club : ''} 
+            {currentUser.department || ''}{' '}
             ({currentUser.role.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())})
           </p>
         </div>
@@ -310,7 +292,7 @@ const Dashboard = () => {
                         <p className="font-label-sm-caps text-label-sm-caps text-error mb-1 font-semibold">{diff} Day(s) Overdue</p>
                         <div className="flex items-center gap-2 text-on-surface-variant bg-surface-container-low rounded px-2 py-1 w-fit">
                           <span className="material-symbols-outlined text-[14px]">person</span>
-                          <span className="font-body-md text-body-md text-[12px]">{rec.borrowerName} • {rec.borrowerPhone}</span>
+                          <span className="font-body-md text-body-md text-[12px]">{rec.borrowerName} � {rec.borrowerPhone}</span>
                         </div>
                       </div>
                     </div>

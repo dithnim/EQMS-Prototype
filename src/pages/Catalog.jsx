@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useDatabase } from '../context/DatabaseContext';
+import { resolveEquipmentImage } from '../lib/mockImages';
+import { canEditEquipment, canManageEquipmentCatalog } from '../lib/permissions';
 
 const Catalog = () => {
   const { currentUser, equipment, addEquipment, updateEquipment, decommissionItem, markRepaired } = useDatabase();
@@ -26,7 +28,7 @@ const Catalog = () => {
     image: ''
   });
 
-  const categories = ['All', 'Lab/Scientific', 'IT Hardware', 'Audio/Visual', 'Sports/Recreation'];
+  const categories = ['All', 'Lab/Scientific', 'IT Hardware'];
   const statuses = ['All', 'Available', 'Borrowed', 'Overdue', 'Maintenance', 'Decommissioned'];
 
   // Handle open modal
@@ -45,6 +47,7 @@ const Catalog = () => {
   };
 
   const openEditModal = (item) => {
+    if (!canEditEquipment(currentUser, item)) return;
     setEditingItem(item);
     setFormData({
       name: item.name,
@@ -67,19 +70,27 @@ const Catalog = () => {
     }
 
     // Default image if empty
-    const finalImage = formData.image.trim() || 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=400';
+    const finalImage = resolveEquipmentImage({ ...formData, itemId: editingItem?.itemId });
+    const payload = {
+      ...formData,
+      image: finalImage,
+      ...(currentUser.role === 'dept_head' && {
+        ownerName: currentUser.department,
+        ownerType: 'department',
+      }),
+    };
 
     if (editingItem) {
+      if (!canEditEquipment(currentUser, editingItem)) {
+        alert('You can only edit equipment belonging to your department.');
+        return;
+      }
       updateEquipment({
         ...editingItem,
-        ...formData,
-        image: finalImage
+        ...payload,
       });
     } else {
-      addEquipment({
-        ...formData,
-        image: finalImage
-      });
+      addEquipment(payload);
     }
     setIsModalOpen(false);
   };
@@ -95,7 +106,9 @@ const Catalog = () => {
   });
 
   // Check if current user is an manager (Admin or Dept Head)
-  const isManager = currentUser && ['university_admin', 'dept_head'].includes(currentUser.role);
+  const isManager = currentUser && canManageEquipmentCatalog(currentUser);
+  const isDeptHead = currentUser?.role === 'dept_head';
+  const canBorrow = currentUser && currentUser.role !== 'university_admin';
 
   return (
     <div className="flex flex-col gap-stack_lg">
@@ -229,44 +242,31 @@ const Catalog = () => {
                     <span className="material-symbols-outlined text-sm">open_in_new</span>
                   </Link>
 
-                  {isManager ? (
-                    <>
-                      {item.status !== 'Decommissioned' && (
-                        <button
-                          onClick={() => openEditModal(item)}
-                          className="flex-1 bg-surface border border-outline hover:bg-surface-container-high text-on-surface font-body-md text-sm font-semibold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5"
-                        >
-                          <span className="material-symbols-outlined text-sm">edit</span>
-                          Edit
-                        </button>
-                      )}
-                      {item.status === 'Maintenance' && currentUser.role === 'university_admin' && (
-                        <button
-                          onClick={() => { if (window.confirm('Mark as repaired and restore to Available?')) markRepaired(item.itemId); }}
-                          className="flex-1 bg-primary hover:bg-primary/95 text-on-primary font-body-md text-sm font-semibold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-                        >
-                          <span className="material-symbols-outlined text-sm">build_circle</span>
-                          Repaired
-                        </button>
-                      )}
-                      {item.status === 'Available' && (
-                        <button
-                          onClick={() => navigate(`/submit-request/${item.itemId}`)}
-                          className="flex-1 bg-primary hover:bg-primary/95 text-on-primary font-body-md text-sm font-semibold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5"
-                        >
-                          <span className="material-symbols-outlined text-sm">send</span>
-                          Borrow
-                        </button>
-                      )}
-                    </>
-                  ) : (
+                  {canEditEquipment(currentUser, item) && item.status !== 'Decommissioned' && (
                     <button
-                      disabled={item.status !== 'Available'}
-                      onClick={() => navigate(`/submit-request/${item.itemId}`)}
-                      className="flex-1 bg-primary hover:bg-primary/95 text-on-primary disabled:bg-surface-variant disabled:text-on-surface-variant/40 font-body-md font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2"
+                      onClick={() => openEditModal(item)}
+                      className="flex-1 bg-surface border border-outline hover:bg-surface-container-high text-on-surface font-body-md text-sm font-semibold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5"
                     >
-                      <span className="material-symbols-outlined text-md">send</span>
-                      Submit Borrow Request
+                      <span className="material-symbols-outlined text-sm">edit</span>
+                      Edit
+                    </button>
+                  )}
+                  {currentUser.role === 'university_admin' && item.status === 'Maintenance' && (
+                    <button
+                      onClick={() => { if (window.confirm('Mark as repaired and restore to Available?')) markRepaired(item.itemId); }}
+                      className="flex-1 bg-primary hover:bg-primary/95 text-on-primary font-body-md text-sm font-semibold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                    >
+                      <span className="material-symbols-outlined text-sm">build_circle</span>
+                      Repaired
+                    </button>
+                  )}
+                  {canBorrow && item.status === 'Available' && (
+                    <button
+                      onClick={() => navigate(`/submit-request/${item.itemId}`)}
+                      className="flex-1 bg-primary hover:bg-primary/95 text-on-primary font-body-md text-sm font-semibold py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <span className="material-symbols-outlined text-sm">send</span>
+                      {isManager ? 'Borrow' : 'Submit Borrow Request'}
                     </button>
                   )}
                 </div>
@@ -308,7 +308,7 @@ const Catalog = () => {
                   type="text" 
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Sony Alpha A7III Camera"
+                  placeholder="e.g. Leica DM1000 Microscope"
                   className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container"
                   required
                 />
@@ -350,10 +350,11 @@ const Catalog = () => {
                   <select
                     value={formData.ownerType}
                     onChange={(e) => setFormData({ ...formData, ownerType: e.target.value })}
-                    className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container cursor-pointer"
+                    disabled={isDeptHead}
+                    className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container cursor-pointer disabled:opacity-60"
                   >
                     <option value="department">Department / Faculty</option>
-                    <option value="club">Student Club</option>
+                    {!isDeptHead && <option value="club">Student Club</option>}
                   </select>
                 </div>
 
@@ -365,7 +366,8 @@ const Catalog = () => {
                     value={formData.ownerName}
                     onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
                     placeholder="e.g. Faculty of Technology"
-                    className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container"
+                    readOnly={isDeptHead}
+                    className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container read-only:opacity-80"
                     required
                   />
                 </div>
@@ -378,7 +380,7 @@ const Catalog = () => {
                   type="text" 
                   value={formData.image}
                   onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  placeholder="https://images.unsplash.com/photo-..."
+                  placeholder="/equipment/spectrophotometer.jpeg"
                   className="bg-surface-container-low border-0 rounded-lg p-2.5 text-on-surface font-body-md text-body-md focus:ring-2 focus:ring-secondary-container"
                 />
               </div>

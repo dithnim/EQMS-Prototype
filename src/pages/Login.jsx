@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDatabase } from '../context/DatabaseContext';
+import EquipTrackLogo from '../components/EquipTrackLogo';
+import { resolveUserAvatar } from '../lib/mockImages';
 
 const Login = () => {
   const { login, currentUser } = useDatabase();
@@ -11,12 +13,12 @@ const Login = () => {
   const [password, setPassword] = useState('password123');
   const [previewUser, setPreviewUser] = useState(() => {
     const users = JSON.parse(localStorage.getItem('eqms_users') || '[]');
-    return users.find(u => u.role === 'student') || null;
+    const matched = users.find(u => u.role === 'student');
+    return matched ? { ...matched, avatar: resolveUserAvatar(matched) } : null;
   });
 
   const emailMap = {
     student: 'student@sjp.ac.lk',
-    club_coordinator: 'coordinator@sjp.ac.lk',
     dept_head: 'depthead@sjp.ac.lk',
     university_admin: 'admin@sjp.ac.lk',
     external: 'external@gmail.com'
@@ -27,7 +29,7 @@ const Login = () => {
     setEmail(emailMap[selectedRole]);
     const users = JSON.parse(localStorage.getItem('eqms_users') || '[]');
     const matched = users.find(u => u.role === selectedRole);
-    setPreviewUser(matched || null);
+    setPreviewUser(matched ? { ...matched, avatar: resolveUserAvatar(matched) } : null);
   };
 
   // If already logged in, redirect to dashboard
@@ -53,8 +55,7 @@ const Login = () => {
         <header className="bg-primary-container px-8 py-10 flex flex-col items-center justify-center text-center relative overflow-hidden">
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-on-primary-container to-transparent mix-blend-overlay"></div>
           <div className="relative z-10 flex flex-col items-center gap-stack_sm">
-            <span className="material-symbols-outlined text-4xl text-on-primary-container" style={{ fontVariationSettings: "'FILL' 1" }}>inventory_2</span>
-            <h1 className="font-headline-xl text-headline-xl text-on-primary-container tracking-tight font-bold">EquipTrack</h1>
+            <EquipTrackLogo size="lg" className="rounded-lg" />
             <p className="font-body-md text-body-md text-on-primary-container/80 max-w-[250px]">University of Sri Jayewardenepura</p>
           </div>
         </header>
@@ -108,7 +109,6 @@ const Login = () => {
                 onChange={(e) => handleRoleChange(e.target.value)}
               >
                 <option value="student">Student</option>
-                <option value="club_coordinator">Club Coordinator</option>
                 <option value="dept_head">Department Head</option>
                 <option value="university_admin">University Admin</option>
                 <option value="external">External Party</option>

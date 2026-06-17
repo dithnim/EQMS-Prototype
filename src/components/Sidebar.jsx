@@ -1,5 +1,6 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useDatabase } from '../context/DatabaseContext';
+import EquipTrackLogo from './EquipTrackLogo';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const { currentUser, login, requests } = useDatabase();
@@ -66,14 +67,9 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     >
       {/* Brand Header */}
       <div className="flex items-center justify-between mb-6 mt-2 px-2">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded bg-surface-container-lowest flex items-center justify-center text-primary-container font-bold shadow-sm select-none">
-            USJ
-          </div>
-          <div className="flex flex-col">
-            <h1 className="font-headline-xl text-headline-xl text-surface-container-lowest tracking-tight leading-none mb-1 font-bold">EquipTrack</h1>
-            <p className="font-label-sm-caps text-[9px] text-secondary-container uppercase tracking-wider">Univ. of Sri Jayewardenepura</p>
-          </div>
+        <div className="flex flex-col gap-1 min-w-0">
+          <EquipTrackLogo size="md" className="rounded" />
+          <p className="font-label-sm-caps text-[9px] text-secondary-container uppercase tracking-wider">Univ. of Sri Jayewardenepura</p>
         </div>
         
         {/* Close Button for Mobile Drawer */}
@@ -95,7 +91,6 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             className="w-full bg-transparent border-0 p-0 pr-6 text-body-md font-bold text-surface-container-lowest focus:ring-0 cursor-pointer appearance-none"
           >
             <option value="student" className="text-on-surface">Student</option>
-            <option value="club_coordinator" class="text-on-surface">Club Coordinator</option>
             <option value="dept_head" class="text-on-surface">Department Head</option>
             <option value="university_admin" class="text-on-surface">University Admin</option>
             <option value="external" class="text-on-surface">External Party</option>
