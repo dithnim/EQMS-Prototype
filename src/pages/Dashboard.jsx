@@ -292,7 +292,7 @@ const Dashboard = () => {
                         <p className="font-label-sm-caps text-label-sm-caps text-error mb-1 font-semibold">{diff} Day(s) Overdue</p>
                         <div className="flex items-center gap-2 text-on-surface-variant bg-surface-container-low rounded px-2 py-1 w-fit">
                           <span className="material-symbols-outlined text-[14px]">person</span>
-                          <span className="font-body-md text-body-md text-[12px]">{rec.borrowerName} ù {rec.borrowerPhone}</span>
+                          <span className="font-body-md text-body-md text-[12px]">{rec.borrowerName} ÔøΩ {rec.borrowerPhone}</span>
                         </div>
                       </div>
                     </div>
